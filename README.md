@@ -1,218 +1,235 @@
 # Enterprise IT Support Agentic RAG Copilot
 
-An Agentic Retrieval-Augmented Generation (RAG) system that answers user questions using a private knowledge base and automatically falls back to web search when relevant information is unavailable.
+An AI-powered enterprise support assistant that answers questions using private knowledge bases and automatically falls back to web search when retrieved information is insufficient.
 
-The system uses LangGraph to coordinate retrieval, evidence grading, web search, query rewriting, and answer generation.
+Built using **LangGraph, LangChain, Groq, Pinecone, Tavily, FastAPI, and JavaScript**.
 
-## Project Overview
+## Overview
 
-Traditional RAG systems retrieve documents and generate answers based on the retrieved context. However, retrieved documents may not always be relevant to the user's question.
+Traditional Retrieval-Augmented Generation (RAG) systems rely primarily on retrieved documents. However, retrieved information may sometimes be incomplete or irrelevant.
 
-This project addresses that limitation by introducing an agentic workflow that evaluates retrieved evidence before generating an answer.
+This project addresses that limitation through an **Agentic RAG architecture** that evaluates retrieved evidence and dynamically decides whether to answer using private knowledge or perform an external web search.
 
-The system can:
+Users can also upload their own PDF documents, which are processed and added to the vector database for question answering.
 
-- Route user questions to the appropriate processing path.
-- Retrieve relevant information from a private knowledge base.
-- Evaluate retrieved documents using an LLM-based relevance grader.
-- Fall back to web search when private knowledge is insufficient.
-- Grade web search results before generating an answer.
-- Rewrite queries and retry retrieval when evidence is insufficient.
-- Generate answers using the selected evidence source.
-- Handle simple greetings and conversational messages directly.
+## Key Features
+
+- **Agentic RAG Workflow:** Uses LangGraph to coordinate retrieval, grading, routing, and answer generation.
+- **Intelligent Query Routing:** Determines whether a question should be answered directly or through knowledge retrieval.
+- **Private Knowledge Retrieval:** Retrieves relevant document chunks from Pinecone.
+- **Evidence Grading:** Evaluates whether retrieved knowledge is sufficient to answer the question.
+- **Automatic Web Search Fallback:** Uses Tavily when private knowledge retrieval provides insufficient evidence.
+- **Web Evidence Grading:** Evaluates web search results before generating an answer.
+- **PDF Upload and Ingestion:** Allows users to upload PDF documents and add their content to the knowledge base.
+- **Interactive Chat Interface:** Provides a browser-based interface for asking questions and viewing answers.
+- **Audit Logging:** Records interaction timestamps, sources, processing status, and response duration.
 
 ## System Architecture
 
-The current implementation follows this workflow:
-
-1. User submits a question.
-2. LangGraph router determines whether it is a simple conversational message or a knowledge-based question.
-3. Knowledge-based questions are sent to the Pinecone retriever.
-4. The KB grader evaluates the relevance of retrieved documents.
-5. If evidence is relevant, the LLM generates an answer using the private knowledge base.
-6. If evidence is insufficient, Tavily performs a web search.
-7. The web grader evaluates the search results.
-8. If web evidence is relevant, the LLM generates an answer using web information.
-9. If evidence remains insufficient, the system can rewrite the query and retry within a configured limit.
-10. If sufficient evidence is still unavailable, the system returns an insufficient-evidence response.
-
-### Architecture Diagram
-
 ```mermaid
 flowchart TD
-    A[User Question] --> B[LangGraph Router]
-
-    B -->|Simple Conversation| C[Direct Answer]
-    B -->|Knowledge Question| D[KB Retrieval]
-
-    D --> E[Pinecone Vector Search]
-    E --> F[KB Relevance Grader]
-
-    F -->|Good Evidence| G[Generate KB Answer]
-    F -->|Weak Evidence| H[Tavily Web Search]
-
-    H --> I[Web Evidence Grader]
-
-    I -->|Good Evidence| J[Generate Web Answer]
-    I -->|Weak Evidence| K{Retry Limit Reached?}
-
-    K -->|No| L[Rewrite Query]
-    L --> D
-
-    K -->|Yes| M[Insufficient Evidence Response]
-
-    C --> N[Final Response]
-    G --> N
-    J --> N
-    M --> N
+    A[User Question] --> B[Query Router]
+    B -->|Direct| C[Direct Response]
+    B -->|Knowledge Retrieval| D[Pinecone Retrieval]
+    D --> E[KB Evidence Grader]
+    E -->|Good Evidence| F[Generate Answer]
+    E -->|Weak Evidence| G[Tavily Web Search]
+    G --> H[Web Evidence Grader]
+    H -->|Good Evidence| F
+    H -->|Weak Evidence| I[Query Refinement / Retry]
+    I --> G
+    F --> J[Response to User]
+    C --> J
 ```
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
-| Programming Language | Python |
-| Agent Workflow | LangGraph |
-| LLM Orchestration | LangChain |
-| LLM Provider | Groq |
-| Embedding Model | Hugging Face Sentence Transformers |
-| Embedding Model Name | all-MiniLM-L6-v2 |
+| Programming Language | Python, JavaScript |
+| Agent Orchestration | LangGraph |
+| LLM Framework | LangChain |
+| Language Model | Groq API – GPT-OSS-20B |
 | Vector Database | Pinecone |
+| Embedding Model | Sentence Transformers – all-MiniLM-L6-v2 |
 | Web Search | Tavily |
-| Notebook Environment | Google Colab |
-
-## Core Components
-
-### 1. Document Ingestion
-
-- Loads documentation from a source URL.
-- Uses LangChain document loaders.
-- Splits documents into smaller chunks.
-- Uses chunk size of 1000 characters and overlap of 150 characters.
-
-### 2. Embedding Generation
-
-- Uses the Hugging Face `all-MiniLM-L6-v2` model.
-- Converts text chunks into numerical vector representations.
-- Generates 384-dimensional embeddings.
-
-### 3. Vector Database
-
-- Stores document embeddings in Pinecone.
-- Uses cosine similarity for vector search.
-- Retrieves the top four relevant documents for a query.
-
-### 4. Intelligent Routing
-
-- Uses an LLM-based router with structured output.
-- Directs simple conversations to a direct-answer node.
-- Directs substantive questions to the retrieval workflow.
-
-### 5. Evidence Grading
-
-- Uses LLM-based relevance graders.
-- Evaluates whether retrieved knowledge-base documents are useful.
-- Evaluates whether web search results contain sufficient evidence.
-
-### 6. Web Search Fallback
-
-- Uses Tavily Search.
-- Searches the web when the private knowledge base is insufficient.
-- Provides external information for answer generation.
-
-### 7. Query Rewriting and Retry
-
-- Rewrites the original question into a more search-friendly query.
-- Retries the retrieval workflow.
-- Uses a configurable retry limit to prevent endless loops.
-
-### 8. Answer Generation
-
-- Generates answers using the selected evidence source.
-- Distinguishes between private knowledge-base answers and web-based answers.
-- Returns an insufficient-evidence response when reliable information is unavailable.
+| Backend | FastAPI |
+| Frontend | HTML, CSS, JavaScript |
+| PDF Processing | PyPDF |
+| Server | Uvicorn |
 
 ## Project Structure
 
 ```text
-agentic-rag/
+Agentic-RAG-Project/
 │
+├── app/
+│   ├── api/
+│   │   └── routes.py
+│   ├── core/
+│   │   └── config.py
+│   ├── rag/
+│   │   ├── state.py
+│   │   ├── vectorstore.py
+│   │   ├── ingestion.py
+│   │   └── workflow.py
+│   ├── services/
+│   │   └── audit.py
+│   └── main.py
+│
+├── data/
+├── uploads/
+├── templates/
+│   └── index.html
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── script.js
+│
+├── tests/
 ├── Agentic_RAG.ipynb
 ├── requirements.txt
+├── run.py
+├── .env
 ├── .gitignore
 ├── README.md
 └── LICENSE
 ```
 
-## Getting Started
+## How It Works
 
-### Prerequisites
+1. The user submits a question through the web interface.
+2. The query router determines the appropriate processing path.
+3. For knowledge-based queries, Pinecone retrieves relevant document chunks.
+4. The KB grader evaluates the retrieved evidence.
+5. If the evidence is sufficient, the system generates an answer using the private knowledge base.
+6. If the evidence is insufficient, Tavily searches the web for additional information.
+7. The web grader evaluates the search results.
+8. The workflow generates a response using the accepted evidence or follows its configured retry/insufficient-evidence path.
+9. The answer and its source are displayed in the chat interface.
 
-- Python
-- Google Colab or Jupyter Notebook
-- GitHub account
-- API keys for Groq, Pinecone, and Tavily
+## PDF Knowledge Ingestion
 
-### 1. Clone the Repository
+Users can upload PDF documents through the application.
+
+The ingestion pipeline:
+
+1. Validates the uploaded PDF.
+2. Extracts text using PyPDF.
+3. Splits the document into chunks using RecursiveCharacterTextSplitter.
+4. Uses a chunk size of 1,000 characters with 150-character overlap.
+5. Generates embeddings using Sentence Transformers.
+6. Stores document chunks and source metadata in Pinecone.
+
+Uploaded documents can then be queried through the chat interface.
+
+## Local Setup
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/sit24ci043/agentic-rag.git
-```
-
-```bash
 cd agentic-rag
 ```
 
-### 2. Install Dependencies
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configure API Keys
+### 4. Configure environment variables
 
-The project requires the following API credentials:
+Create a `.env` file in the project root:
 
-- `GROQ_API_KEY`
-- `PINECONE_API_KEY`
-- `TAVILY_API_KEY`
+```env
+GROQ_API_KEY=your_groq_api_key
+PINECONE_API_KEY=your_pinecone_api_key
+TAVILY_API_KEY=your_tavily_api_key
+```
 
-Configure these securely using environment variables or the notebook's secure input prompts.
+Never commit API keys or the `.env` file to GitHub.
 
-Never commit API keys or `.env` files to GitHub.
+### 5. Run the application
 
-### 4. Run the Notebook
+```bash
+python run.py
+```
 
-Open `Agentic_RAG.ipynb` in Google Colab or Jupyter Notebook.
+Open the application at:
 
-Configure the required API credentials and execute the notebook cells in sequence.
+```text
+http://127.0.0.1:8000
+```
 
-## Current Implementation
+API documentation:
 
-The current version demonstrates:
+```text
+http://127.0.0.1:8000/docs
+```
 
-- Private knowledge-base retrieval.
-- LLM-based evidence grading.
-- Conditional agent routing.
-- Web search fallback.
-- Query rewriting and bounded retry logic.
-- Source-aware answer generation.
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Loads the web application |
+| GET | `/health` | Application health check |
+| POST | `/api/ask` | Processes a user question |
+| POST | `/api/upload` | Uploads and ingests a PDF |
+
+## Environment Configuration
+
+The application requires the following external services:
+
+- Groq API for language model inference.
+- Pinecone API for vector storage and retrieval.
+- Tavily API for web search.
+
+The Pinecone index and namespace must be configured to match the application settings.
+
+## Deployment
+
+The application is being prepared for deployment using **DigitalOcean App Platform**.
+
+Deployment configuration will include:
+
+- GitHub repository integration.
+- Environment variables configured securely in DigitalOcean.
+- Production server binding and port configuration.
+- Public application URL.
 
 ## Future Enhancements
 
-The next development phase aims to transform the notebook workflow into a complete user-facing application.
+- Conversation history and session management.
+- User authentication and role-based access.
+- Advanced document management and deletion.
+- Improved evaluation and observability.
+- Automated testing and deployment.
+- Persistent audit storage.
 
-Planned enhancements include:
+## Author
 
-- Backend API development.
-- Interactive frontend interface.
-- PDF document upload and ingestion.
-- Chat-based user interaction.
-- Displaying answer sources and references.
-- Error handling and input validation.
-- Logging and evaluation.
-- Application deployment.
+**Subhashini V S**
 
-## License
+B.E. Computer Science and Engineering (IoT)
 
-This project is licensed under the Apache License 2.0. See the `LICENSE` file for details.
+GitHub: [sit24ci043](https://github.com/sit24ci043)
+
+LinkedIn: [Subhashini V S](https://www.linkedin.com/in/subhashini-v-s-bb035831b/)
+
+---
+
+*Enterprise IT Support Agentic RAG Copilot – Combining private knowledge retrieval with intelligent web search through agentic workflows.*

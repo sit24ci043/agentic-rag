@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Enterprise IT Support Copilot</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">AI</div>
+                <div>
+                    <h2>Enterprise Copilot</h2>
+                    <p>Intelligent IT Support</p>
+                </div>
+            </div>
+
+            <button class="new-chat-btn" id="newChatBtn">
+                + New Conversation
+            </button>
+
+            <div class="sidebar-section">
+                <p class="sidebar-label">WORKSPACE</p>
+
+                <div class="sidebar-item active">
+                    <span>◈</span>
+                    AI Assistant
+                </div>
+
+                <div class="sidebar-item">
+                    <span>▤</span>
+                    Knowledge Base
+                </div>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="status-indicator"></div>
+                <span>AI System Ready</span>
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>IT Support Assistant</h1>
+                    <p>Ask questions and get intelligent answers from your knowledge base.</p>
+                </div>
+
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    Online
+                </div>
+            </header>
+
+
+            <!-- Chat Area -->
+            <section class="chat-area" id="chatArea">
+
+                <div class="welcome-screen" id="welcomeScreen">
+
+                    <div class="welcome-icon">✦</div>
+
+                    <h2>How can I help you today?</h2>
+
+                    <p>
+                        Ask questions about IT support, technical documentation,
+                        troubleshooting and enterprise knowledge.
+                    </p>
+
+                    <div class="suggestion-grid">
+
+                        <button class="suggestion-card"
+                            data-question="How does the Agentic RAG workflow work?">
+                            <strong>Agentic RAG</strong>
+                            <span>Understand the retrieval workflow</span>
+                        </button>
+
+                        <button class="suggestion-card"
+                            data-question="What does the grader node do?">
+                            <strong>Evidence Grading</strong>
+                            <span>Understand document evaluation</span>
+                        </button>
+
+                        <button class="suggestion-card"
+                            data-question="What happens when retrieved documents are irrelevant?">
+                            <strong>Fallback Search</strong>
+                            <span>Explore web search fallback</span>
+                        </button>
+
+                        <button class="suggestion-card"
+                            data-question="How does LangGraph manage agent workflow?">
+                            <strong>LangGraph</strong>
+                            <span>Learn about agent orchestration</span>
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Input Area -->
+            <section class="input-section">
+
+                <div class="upload-area">
+
+                    <label for="pdfInput" class="upload-btn">
+                        + Upload PDF
+                    </label>
+
+                    <input
+                        type="file"
+                        id="pdfInput"
+                        accept=".pdf,application/pdf"
+                        hidden
+                    >
+
+                    <span id="uploadStatus">
+                        Upload documents to your knowledge base
+                    </span>
+
+                </div>
+
+
+                <div class="chat-input-container">
+
+                    <textarea
+                        id="questionInput"
+                        placeholder="Ask your IT support question..."
+                        rows="1"
+                    ></textarea>
+
+                    <button id="sendBtn" class="send-btn">
+                        Send
+                    </button>
+
+                </div>
+
+                <p class="input-footer">
+                    AI-generated responses may require verification.
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="/static/js/script.js"></script>
+
+</body>
+</html>

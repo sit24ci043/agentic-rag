@@ -11,3 +11,9 @@ pinecone==7.3.0
 sentence-transformers==6.0.0
 beautifulsoup4==4.15.0
 python-dotenv==1.2.3
+fastapi
+uvicorn[standard]
+jinja2
+pydantic-settings
+python-multipart
+pypdf
